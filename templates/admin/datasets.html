@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Datasets{% endblock %}
+{% block page_title %}Dataset Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Datasets</h1><p>Upload and manage training datasets</p></div>
+</div>
+
+<div class="card mb-4" style="max-width:600px">
+  <div class="card-header"><h5>Upload New Dataset</h5></div>
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('datasets.upload') }}" enctype="multipart/form-data">
+      <div class="upload-zone mb-3" onclick="document.getElementById('fileInput').click()">
+        <input type="file" name="file" id="fileInput" accept=".csv" required style="display:none"/>
+        <i class="fas fa-cloud-upload-alt d-block mb-2"></i>
+        <p>Click to select a CSV file</p>
+        <p style="font-size:.72rem;color:#94a3b8">Required columns: attendance, internal_marks, assignment_marks, study_hours, gpa, final_grade</p>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-upload me-1"></i>Upload Dataset</button>
+    </form>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><h5>Uploaded Datasets</h5></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>#</th><th>Filename</th><th>Rows</th><th>Columns</th><th>Status</th><th>Uploaded</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for d in datasets %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><i class="fas fa-file-csv text-success me-2"></i>{{ d.filename }}</td>
+          <td>{{ d.rows }}</td>
+          <td style="font-size:.75rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.columns }}</td>
+          <td><span class="status-badge {{ d.status }}">{{ d.status }}</span></td>
+          <td>{{ d.uploaded_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('datasets.preview', did=d.id) }}" class="btn btn-icon btn-sm btn-outline-primary" title="Preview"><i class="fas fa-eye"></i></a>
+              <a href="{{ url_for('datasets.download', did=d.id) }}" class="btn btn-icon btn-sm btn-outline-secondary" title="Download"><i class="fas fa-download"></i></a>
+              <form method="POST" action="{{ url_for('datasets.clean', did=d.id) }}" style="display:inline">
+                <button class="btn btn-icon btn-sm btn-outline-success" title="Clean" data-confirm="Clean this dataset?"><i class="fas fa-broom"></i></button>
+              </form>
+              <form method="POST" action="{{ url_for('datasets.delete', did=d.id) }}" style="display:inline">
+                <button class="btn btn-icon btn-sm btn-outline-danger" data-confirm="Delete {{ d.filename }}?"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7"><div class="empty-state"><i class="fas fa-database d-block"></i><p>No datasets uploaded yet.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

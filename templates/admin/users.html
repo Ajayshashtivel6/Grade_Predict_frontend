@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Users & Roles{% endblock %}
+{% block page_title %}Users & Role Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Users & Roles</h1><p>Manage system users and permissions</p></div>
+  <a href="{{ url_for('users.add') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add User</a>
+</div>
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:30px;height:30px;border-radius:50%;background:#1e40af;color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center">{{ u.name[0].upper() }}</div>
+              <strong>{{ u.name }}</strong>
+            </div>
+          </td>
+          <td>{{ u.email }}</td>
+          <td><span class="status-badge {{ 'active' if u.role=='admin' else 'sent' if u.role=='faculty' else 'uploaded' }}">{{ u.role }}</span></td>
+          <td><span class="status-badge {{ 'active' if u.is_active else 'inactive' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+          <td>{{ u.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{{ url_for('users.edit', uid=u.id) }}" class="btn btn-icon btn-sm btn-outline-secondary"><i class="fas fa-pen"></i></a>
+              <form method="POST" action="{{ url_for('users.toggle', uid=u.id) }}" style="display:inline">
+                <button class="btn btn-icon btn-sm {{ 'btn-outline-warning' if u.is_active else 'btn-outline-success' }}" title="{{ 'Deactivate' if u.is_active else 'Activate' }}">
+                  <i class="fas {{ 'fa-ban' if u.is_active else 'fa-check' }}"></i>
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('users.delete', uid=u.id) }}" style="display:inline">
+                <button class="btn btn-icon btn-sm btn-outline-danger" data-confirm="Delete {{ u.name }}?"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

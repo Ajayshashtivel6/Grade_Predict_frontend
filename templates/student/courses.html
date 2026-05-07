@@ -1,0 +1,31 @@
+{% extends 'student/base.html' %}
+{% block title %}My Courses{% endblock %}
+{% block page_title %}My Courses{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div><h1>My Courses</h1><p>{{ student.department }} &mdash; Semester {{ student.semester }}</p></div>
+</div>
+
+{% if courses %}
+<div class="row g-3">
+  {% for c in courses %}
+  <div class="col-md-4">
+    <div class="course-card">
+      <div class="d-flex align-items-start justify-content-between mb-2">
+        <span class="course-badge">{{ c.course_code }}</span>
+        <span style="font-size:.75rem;color:#94a3b8">{{ c.credits }} Credits</span>
+      </div>
+      <h6 style="font-size:.9rem;font-weight:600;margin-bottom:6px">{{ c.name }}</h6>
+      <p style="font-size:.78rem;color:#64748b;margin:0">{{ c.department }} &mdash; Sem {{ c.semester }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="fas fa-book-open d-block"></i>
+  <p>No courses found for your department and semester.</p>
+</div>
+{% endif %}
+{% endblock %}

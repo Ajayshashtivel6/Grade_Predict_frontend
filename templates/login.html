@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+    </div>
+    <h2 class="auth-title">GradePredict</h2>
+    <p class="auth-subtitle">Web-Based Student Grade Prediction System</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-2 mb-3" style="font-size:.82rem">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- Role Tabs -->
+    <div class="role-tabs mb-4" id="roleTabs">
+      <button type="button" class="role-tab active" onclick="setRole('admin')">
+        <i class="fas fa-shield-halved"></i> Admin
+      </button>
+      <button type="button" class="role-tab" onclick="setRole('student')">
+        <i class="fas fa-user-graduate"></i> Student
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+      <input type="hidden" name="role" id="roleInput" value="admin"/>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="Enter your email" required autofocus/>
+      </div>
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+        <div style="position:relative">
+          <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter password" required/>
+          <button type="button" onclick="togglePw()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer">
+            <i class="fas fa-eye" id="pwIcon"></i>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" style="padding:10px;font-size:.9rem">
+        <i class="fas fa-sign-in-alt me-2"></i>Sign In
+      </button>
+    </form>
+
+    <div class="demo-box mt-3" id="demoBox">
+      <strong>Admin Demo:</strong> admin@school.com / admin123
+    </div>
+  </div>
+</div>
+
+<style>
+.role-tabs { display:flex; gap:8px; }
+.role-tab {
+  flex:1; padding:9px; border-radius:8px; border:1.5px solid #e2e8f0;
+  background:#fff; font-size:.83rem; font-weight:500; cursor:pointer;
+  color:#64748b; transition:all .15s; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.role-tab.active { border-color:#1e40af; background:#eff6ff; color:#1e40af; }
+</style>
+<script>
+function setRole(role) {
+  document.getElementById('roleInput').value = role;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const demo = document.getElementById('demoBox');
+  demo.innerHTML = role === 'admin'
+    ? '<strong>Admin Demo:</strong> admin@school.com / admin123'
+    : '<strong>Student Demo:</strong> aarav1@student.com / student123';
+}
+function togglePw() {
+  const inp = document.getElementById('passwordInput');
+  const ico = document.getElementById('pwIcon');
+  if (inp.type === 'password') { inp.type = 'text';     ico.className = 'fas fa-eye-slash'; }
+  else                         { inp.type = 'password'; ico.className = 'fas fa-eye'; }
+}
+</script>
+{% endblock %}

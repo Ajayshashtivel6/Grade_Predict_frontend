@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Notifications</h1><p>Send and manage system notifications</p></div>
+  <form method="POST" action="{{ url_for('notifications.alert_at_risk') }}" style="display:inline">
+    <button class="btn btn-danger btn-sm" data-confirm="Send alerts to all high-risk students?"><i class="fas fa-bell"></i> Alert At-Risk Students</button>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><h5>Send Notification</h5></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('notifications.send') }}">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="Notification title" required/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea name="message" class="form-control" rows="3" placeholder="Enter message..." required></textarea>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label">Type</label>
+              <select name="type" class="form-select">
+                <option value="system">System</option>
+                <option value="email">Email</option>
+                <option value="alert">Alert</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Recipient</label>
+              <input type="text" name="recipient" class="form-control" placeholder="email or 'all'"/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane me-1"></i>Send</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><h5>Notification History</h5></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>#</th><th>Title</th><th>Type</th><th>Recipient</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for n in notifications %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><strong>{{ n.title }}</strong><br><span class="text-muted-sm">{{ n.message[:60] }}...</span></td>
+          <td><span class="status-badge {{ n.type }}">{{ n.type }}</span></td>
+          <td>{{ n.recipient }}</td>
+          <td><span class="status-badge {{ n.status }}">{{ n.status }}</span></td>
+          <td>{{ n.created_at.strftime('%d %b %Y %H:%M') }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('notifications.delete', nid=n.id) }}" style="display:inline">
+              <button class="btn btn-icon btn-sm btn-outline-danger" data-confirm="Delete?"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7"><div class="empty-state"><i class="fas fa-bell d-block"></i><p>No notifications yet.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+/* Student portal — override primary colour to sky blue */
+.sidebar          { background: #0c2340; }
+.brand-icon       { background: #0369a1 !important; }
+.user-avatar      { background: #0369a1 !important; }
+.nav-link.active  { background: #0369a1 !important; }
+.topbar-avatar    { background: #0369a1 !important; }
+
+/* Predict form */
+.predict-card     { max-width: 780px; }
+.input-hint       { font-size: .72rem; color: #94a3b8; margin-top: 3px; }
+
+/* Result hero */
+.result-hero      { background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%); }
+
+/* Grade colour map */
+.grade-O  { color: #065f46; background: #d1fae5; }
+.grade-Ap { color: #1e40af; background: #dbeafe; }
+.grade-A  { color: #3730a3; background: #e0e7ff; }
+.grade-Bp { color: #92400e; background: #fef3c7; }
+.grade-B  { color: #9a3412; background: #ffedd5; }
+.grade-C  { color: #9d174d; background: #fce7f3; }
+.grade-F  { color: #991b1b; background: #fee2e2; }
+
+/* Performance bar */
+.perf-bar-wrap    { margin-bottom: 14px; }
+.perf-bar-label   { display: flex; justify-content: space-between; font-size: .8rem; margin-bottom: 4px; }
+.perf-bar         { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+.perf-bar-fill    { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+/* Course card */
+.course-card      { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; transition: box-shadow .2s; }
+.course-card:hover{ box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.course-badge     { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: .72rem; font-weight: 600; background: #dbeafe; color: #1e40af; }

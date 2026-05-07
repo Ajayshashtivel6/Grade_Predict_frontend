@@ -1,0 +1,191 @@
+{% extends 'student/base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+{% block content %}
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div>
+    <div><div class="stat-value">{{ student.attendance }}%</div><div class="stat-label">Attendance</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-file-alt"></i></div>
+    <div><div class="stat-value">{{ student.internal_marks }}/30</div><div class="stat-label">Internal Marks</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fas fa-tasks"></i></div>
+    <div><div class="stat-value">{{ student.assignment_marks }}/10</div><div class="stat-label">Assignment Marks</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon teal"><i class="fas fa-star"></i></div>
+    <div><div class="stat-value">{{ student.gpa }}/10</div><div class="stat-label">Current GPA</div></div>
+  </div>
+  {% if latest %}
+  <div class="stat-card">
+    <div class="stat-icon {{ 'green' if latest.risk_level=='Low' else 'orange' if latest.risk_level=='Medium' else 'red' }}">
+      <i class="fas fa-chart-line"></i>
+    </div>
+    <div>
+      <div class="stat-value">{{ latest.predicted_grade }}</div>
+      <div class="stat-label">Predicted Grade</div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Latest Prediction Banner -->
+{% if latest %}
+<div class="result-hero mb-4">
+  <div class="result-score-circle">
+    <span class="result-score-value">{{ latest.predicted_grade }}</span>
+    <span class="result-score-label">/ 100</span>
+  </div>
+  <div>
+    <div style="font-size:2rem;font-weight:800;opacity:.9">{{ latest.grade_letter }}</div>
+    <div style="font-size:.85rem;opacity:.85;margin-top:4px">Predicted GPA: {{ latest.predicted_gpa }}</div>
+    <div style="font-size:.82rem;opacity:.75;margin-top:2px">
+      Confidence: {{ latest.confidence }}% &nbsp;|&nbsp;
+      Risk: <strong>{{ latest.risk_level }}</strong>
+    </div>
+    <div style="font-size:.82rem;margin-top:8px;opacity:.9">{{ latest.suggestion }}</div>
+  </div>
+  <div class="ms-auto text-end" style="flex-shrink:0">
+    <a href="{{ url_for('student_portal.predict') }}" class="btn btn-sm" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3)">
+      <i class="fas fa-redo me-1"></i>Re-Predict
+    </a>
+  </div>
+</div>
+{% else %}
+<div class="card mb-4" style="border:2px dashed #bfdbfe;background:#eff6ff">
+  <div class="card-body text-center py-4">
+    <i class="fas fa-brain" style="font-size:2rem;color:#3b82f6;margin-bottom:10px"></i>
+    <p style="font-size:.9rem;color:#1e40af;margin:0">No predictions yet.</p>
+    <a href="{{ url_for('student_portal.predict') }}" class="btn btn-primary btn-sm mt-3">Predict My Grade Now</a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Charts Row -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h5>Performance Overview</h5>
+    <canvas id="radarChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h5>Prediction History</h5>
+    <canvas id="predChart"></canvas>
+  </div>
+</div>
+
+<!-- Performance Bars -->
+<div class="card mb-4">
+  <div class="card-header"><h5>Academic Metrics</h5></div>
+  <div class="card-body">
+    <div class="row g-4">
+      {% set bars = [
+        ('Attendance',      student.attendance,                    100, '#0369a1'),
+        ('Internal Marks',  student.internal_marks / 30 * 100,    100, '#7c3aed'),
+        ('Assignment Marks',student.assignment_marks / 10 * 100,  100, '#059669'),
+        ('Study Hours',     [student.study_hours / 10 * 100, 100]|min, 100, '#d97706'),
+        ('GPA',             student.gpa / 10 * 100,               100, '#0ea5e9'),
+      ] %}
+      {% for label, pct, max_val, color in bars %}
+      <div class="col-md-6">
+        <div class="perf-bar-wrap">
+          <div class="perf-bar-label">
+            <span>{{ label }}</span>
+            <span style="font-weight:600">{{ pct|round(1) }}%</span>
+          </div>
+          <div class="perf-bar">
+            <div class="perf-bar-fill" style="width:{{ pct|round(1) }}%;background:{{ color }}"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Recent Predictions Table -->
+<div class="table-card">
+  <div class="table-card-header">
+    <h5>Recent Predictions</h5>
+    <a href="{{ url_for('student_portal.predictions') }}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Date</th><th>Predicted Grade</th><th>Letter</th><th>GPA</th><th>Confidence</th><th>Risk</th></tr></thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+          <td><strong>{{ p.predicted_grade }}</strong></td>
+          <td><span class="badge-grade {{ p.grade_letter.replace('+','p') }}">{{ p.grade_letter }}</span></td>
+          <td>{{ p.predicted_gpa }}</td>
+          <td>{{ p.confidence }}%</td>
+          <td><span class="risk-badge {{ p.risk_level }}">{{ p.risk_level }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center py-3 text-muted">No predictions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size   = 12;
+Chart.defaults.color       = '#64748b';
+
+// Radar chart
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: {{ radar_labels|safe }},
+    datasets: [{
+      label: 'Your Performance',
+      data: {{ radar_values|safe }},
+      backgroundColor: 'rgba(3,105,161,.15)',
+      borderColor: '#0369a1',
+      pointBackgroundColor: '#0369a1',
+      pointRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 }, grid: { color: '#e2e8f0' } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Prediction history bar chart
+const predLabels = {{ pred_labels|safe }};
+const predGrades = {{ pred_grades|safe }};
+new Chart(document.getElementById('predChart'), {
+  type: 'line',
+  data: {
+    labels: predLabels.length ? predLabels : ['No data'],
+    datasets: [{
+      label: 'Predicted Grade',
+      data: predGrades.length ? predGrades : [0],
+      borderColor: '#0369a1',
+      backgroundColor: 'rgba(3,105,161,.08)',
+      tension: 0.3, fill: true,
+      pointBackgroundColor: '#0369a1', pointRadius: 5
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0, max: 100, grid: { color: '#f1f5f9' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+</script>
+{% endblock %}

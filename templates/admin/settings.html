@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Settings</h1><p>Configure academic year, grading and system preferences</p></div>
+</div>
+<div class="card form-card">
+  <div class="card-header"><h5>Academic Configuration</h5></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3">
+        {% for s in settings %}
+        <div class="col-md-4">
+          <label class="form-label">{{ s.label }}</label>
+          <input type="text" name="{{ s.key }}" class="form-control" value="{{ s.value }}"/>
+        </div>
+        {% endfor %}
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save Settings</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

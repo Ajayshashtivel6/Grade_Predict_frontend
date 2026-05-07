@@ -1,0 +1,92 @@
+{% extends 'student/base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+
+<div class="row g-4">
+  <!-- Profile Card -->
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body py-4">
+        <div style="width:80px;height:80px;border-radius:50%;background:#0369a1;color:#fff;font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+          {{ student.name[0].upper() }}
+        </div>
+        <h5 style="font-weight:700;margin-bottom:4px">{{ student.name }}</h5>
+        <p style="font-size:.82rem;color:#64748b;margin-bottom:16px">{{ student.student_id }}</p>
+        <div style="background:#f8fafc;border-radius:8px;padding:12px;text-align:left">
+          <div class="d-flex justify-content-between mb-2" style="font-size:.82rem">
+            <span class="text-muted">Roll Number</span><strong>{{ student.roll_number }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.82rem">
+            <span class="text-muted">Department</span><strong>{{ student.department }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.82rem">
+            <span class="text-muted">Semester</span><strong>{{ student.semester }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-2" style="font-size:.82rem">
+            <span class="text-muted">Email</span><span style="font-size:.78rem">{{ student.email }}</span>
+          </div>
+          <div class="d-flex justify-content-between" style="font-size:.82rem">
+            <span class="text-muted">Phone</span><strong>{{ student.phone or '—' }}</strong>
+          </div>
+        </div>
+        <a href="{{ url_for('student_portal.report_pdf') }}" class="btn btn-outline-primary btn-sm w-100 mt-3">
+          <i class="fas fa-file-pdf me-1"></i>Download Report
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Profile -->
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header"><h5>Update Profile</h5></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('student_portal.profile') }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Phone Number</label>
+              <input type="text" name="phone" class="form-control" value="{{ student.phone or '' }}" placeholder="Enter phone number"/>
+            </div>
+            <div class="col-12"><hr class="divider"/><p class="text-muted-sm mb-0">Change Password</p></div>
+            <div class="col-md-4">
+              <label class="form-label">Current Password</label>
+              <input type="password" name="current_password" class="form-control" placeholder="Current password"/>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">New Password</label>
+              <input type="password" name="new_password" class="form-control" placeholder="New password"/>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Academic Summary -->
+    <div class="card">
+      <div class="card-header"><h5>Academic Summary</h5></div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for label, val, unit in [
+            ('Attendance',       student.attendance,       '%'),
+            ('Internal Marks',   student.internal_marks,   '/30'),
+            ('Assignment Marks', student.assignment_marks, '/10'),
+            ('Study Hours',      student.study_hours,      'hrs/wk'),
+            ('GPA',              student.gpa,              '/10'),
+          ] %}
+          <div class="col-md-4">
+            <div style="background:#f8fafc;border-radius:8px;padding:14px;text-align:center">
+              <div style="font-size:1.4rem;font-weight:700;color:#0369a1">{{ val }}</div>
+              <div style="font-size:.72rem;color:#64748b">{{ label }} <span style="color:#94a3b8">{{ unit }}</span></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

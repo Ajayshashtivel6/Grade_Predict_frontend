@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}ML Models{% endblock %}
+{% block page_title %}Machine Learning Models{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>ML Models</h1><p>Train, compare and manage prediction models</p></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card h-100">
+      <div class="card-header"><h5>Train New Model</h5></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('ml.train') }}">
+          <div class="mb-3">
+            <label class="form-label">Select Dataset</label>
+            <select name="dataset_id" class="form-select" required>
+              <option value="">-- Choose a dataset --</option>
+              {% for d in datasets %}
+              <option value="{{ d.id }}">{{ d.filename }} ({{ d.rows }} rows)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <p class="text-muted-sm mb-3">Trains all 4 algorithms and saves the best model automatically.</p>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-play me-1"></i>Start Training</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card h-100">
+      <div class="card-header"><h5>Algorithms Used</h5></div>
+      <div class="card-body">
+        <div class="row g-2">
+          {% for algo, icon, color in [('Linear Regression','fas fa-chart-line','blue'),('Random Forest','fas fa-tree','green'),('Decision Tree','fas fa-sitemap','purple'),('Support Vector Machine','fas fa-vector-square','orange')] %}
+          <div class="col-6">
+            <div style="background:#f8fafc;border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px">
+              <div class="stat-icon {{ color }}" style="width:36px;height:36px;font-size:.9rem"><i class="{{ icon }}"></i></div>
+              <span style="font-size:.82rem;font-weight:500">{{ algo }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if models %}
+<div class="table-card">
+  <div class="table-card-header"><h5>Trained Models</h5></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Algorithm</th><th>Accuracy</th><th>MAE</th><th>RMSE</th><th>R² Score</th><th>Status</th><th>Trained</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for m in models %}
+        <tr class="{{ 'table-primary' if m.is_active else '' }}">
+          <td><strong>{{ m.algorithm }}</strong></td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:60px;height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden">
+                <div style="width:{{ m.accuracy }}%;height:100%;background:#1e40af;border-radius:3px"></div>
+              </div>
+              <span>{{ m.accuracy }}%</span>
+            </div>
+          </td>
+          <td>{{ m.mae }}</td>
+          <td>{{ m.rmse }}</td>
+          <td>{{ m.r2 }}</td>
+          <td>{% if m.is_active %}<span class="status-badge active">Active</span>{% else %}<span class="status-badge uploaded">Saved</span>{% endif %}</td>
+          <td>{{ m.trained_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if not m.is_active %}
+              <form method="POST" action="{{ url_for('ml.activate', mid=m.id) }}" style="display:inline">
+                <button class="btn btn-sm btn-outline-primary" title="Set Active">Set Active</button>
+              </form>
+              {% endif %}
+              <form method="POST" action="{{ url_for('ml.delete', mid=m.id) }}" style="display:inline">
+                <button class="btn btn-icon btn-sm btn-outline-danger" data-confirm="Delete this model?"><i class="fas fa-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><i class="fas fa-brain d-block"></i><p>No models trained yet. Upload a dataset and start training.</p></div>
+{% endif %}
+{% endblock %}

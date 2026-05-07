@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block content %}
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div>
+    <div><div class="stat-value">{{ total_students }}</div><div class="stat-label">Total Students</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-chalkboard-teacher"></i></div>
+    <div><div class="stat-value">{{ total_faculty }}</div><div class="stat-label">Total Faculty</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple"><i class="fas fa-book-open"></i></div>
+    <div><div class="stat-value">{{ total_courses }}</div><div class="stat-label">Total Courses</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon teal"><i class="fas fa-chart-line"></i></div>
+    <div><div class="stat-value">{{ total_preds }}</div><div class="stat-label">Total Predictions</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon indigo"><i class="fas fa-star"></i></div>
+    <div><div class="stat-value">{{ avg_gpa }}</div><div class="stat-label">Average GPA</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fas fa-triangle-exclamation"></i></div>
+    <div><div class="stat-value">{{ at_risk }}</div><div class="stat-label">At-Risk Students</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="fas fa-brain"></i></div>
+    <div><div class="stat-value">{{ model_accuracy }}%</div><div class="stat-label">Model Accuracy</div></div>
+  </div>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card">
+    <h5>Grade Distribution</h5>
+    <canvas id="gradeChart"></canvas>
+  </div>
+  <div class="chart-card">
+    <h5>Students by Department</h5>
+    <canvas id="deptChart"></canvas>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h5>Recent Predictions</h5>
+    <a href="{{ url_for('predictions.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Student ID</th><th>Predicted Grade</th><th>Grade</th><th>GPA</th><th>Risk</th><th>Model</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for p in recent_preds %}
+        <tr>
+          <td>{{ p.student_id }}</td>
+          <td><strong>{{ p.predicted_grade }}</strong></td>
+          <td><span class="badge-grade {{ p.grade_letter.replace('+','p') }}">{{ p.grade_letter }}</span></td>
+          <td>{{ p.predicted_gpa }}</td>
+          <td><span class="risk-badge {{ p.risk_level }}">{{ p.risk_level }}</span></td>
+          <td>{{ p.model_used }}</td>
+          <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No predictions yet. <a href="{{ url_for('predictions.index') }}">Run predictions</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const COLORS = ['#1e40af','#0ea5e9','#7c3aed','#059669','#d97706','#dc2626','#64748b'];
+const gradeDist = {{ grade_dist|safe }};
+new Chart(document.getElementById('gradeChart'), {
+  type: 'doughnut',
+  data: { labels: Object.keys(gradeDist), datasets: [{ data: Object.values(gradeDist), backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }] },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+const deptLabels = {{ dept_labels|safe }};
+const deptValues = {{ dept_values|safe }};
+new Chart(document.getElementById('deptChart'), {
+  type: 'bar',
+  data: { labels: deptLabels, datasets: [{ label: 'Students', data: deptValues, backgroundColor: '#1e40af', borderRadius: 6 }] },
+  options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
+});
+</script>
+{% endblock %}

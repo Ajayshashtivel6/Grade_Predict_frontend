@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Preview Dataset{% endblock %}
+{% block page_title %}Dataset Preview{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ dataset.filename }}</h1><p>{{ shape[0] }} rows &times; {{ shape[1] }} columns</p></div>
+  <a href="{{ url_for('datasets.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h5>Missing Values</h5></div>
+      <div class="card-body">
+        <table class="table table-sm" style="font-size:.82rem">
+          <thead><tr><th>Column</th><th>Missing Count</th></tr></thead>
+          <tbody>
+            {% for col, cnt in missing.items() %}
+            <tr><td>{{ col }}</td><td>{% if cnt > 0 %}<span class="text-danger fw-600">{{ cnt }}</span>{% else %}<span class="text-success">0</span>{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h5>Data Preview (first 20 rows)</h5></div>
+  <div class="card-body p-0">
+    <div class="table-responsive" style="font-size:.8rem">
+      {{ table|safe }}
+    </div>
+  </div>
+</div>
+{% endblock %}

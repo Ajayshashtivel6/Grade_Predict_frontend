@@ -1,0 +1,83 @@
+{% extends 'student/base.html' %}
+{% block title %}My Predictions{% endblock %}
+{% block page_title %}My Prediction History{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <div><h1>My Predictions</h1><p>All grade predictions for your account</p></div>
+  <div class="page-actions">
+    <a href="{{ url_for('student_portal.predictions_pdf') }}" class="btn btn-outline-primary btn-sm">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </a>
+    <a href="{{ url_for('student_portal.predict') }}" class="btn btn-primary btn-sm">
+      <i class="fas fa-plus"></i> New Prediction
+    </a>
+  </div>
+</div>
+
+{% if predictions %}
+<!-- Summary Cards -->
+<div class="stats-grid mb-4" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fas fa-list"></i></div>
+    <div><div class="stat-value">{{ predictions|length }}</div><div class="stat-label">Total Predictions</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fas fa-arrow-up"></i></div>
+    <div><div class="stat-value">{{ predictions|map(attribute='predicted_grade')|max|round(1) }}</div><div class="stat-label">Highest Grade</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon teal"><i class="fas fa-calculator"></i></div>
+    <div><div class="stat-value">{{ (predictions|map(attribute='predicted_grade')|sum / predictions|length)|round(1) }}</div><div class="stat-label">Average Grade</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon {{ 'green' if predictions[0].risk_level=='Low' else 'orange' if predictions[0].risk_level=='Medium' else 'red' }}">
+      <i class="fas fa-shield-halved"></i>
+    </div>
+    <div><div class="stat-value">{{ predictions[0].risk_level }}</div><div class="stat-label">Current Risk</div></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="table-card">
+  <div class="table-card-header"><h5>All Predictions</h5></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>Date</th><th>Predicted Grade</th><th>Letter</th><th>GPA</th><th>Confidence</th><th>Risk</th><th>Model</th><th>Suggestion</th></tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ p.created_at.strftime('%d %b %Y %H:%M') }}</td>
+          <td><strong>{{ p.predicted_grade }}</strong></td>
+          <td><span class="badge-grade {{ p.grade_letter.replace('+','p') }}">{{ p.grade_letter }}</span></td>
+          <td>{{ p.predicted_gpa }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:50px;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden">
+                <div style="width:{{ p.confidence }}%;height:100%;background:#0369a1;border-radius:3px"></div>
+              </div>
+              <span>{{ p.confidence }}%</span>
+            </div>
+          </td>
+          <td><span class="risk-badge {{ p.risk_level }}">{{ p.risk_level }}</span></td>
+          <td style="font-size:.75rem">{{ p.model_used }}</td>
+          <td style="font-size:.78rem;max-width:200px">{{ p.suggestion[:60] }}...</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <i class="fas fa-chart-line d-block"></i>
+              <p>No predictions yet. <a href="{{ url_for('student_portal.predict') }}">Predict your grade now.</a></p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

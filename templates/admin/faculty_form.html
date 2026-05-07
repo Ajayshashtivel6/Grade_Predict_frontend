@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if member else 'Add' }} Faculty{% endblock %}
+{% block page_title %}{{ 'Edit' if member else 'Add' }} Faculty{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ 'Edit' if member else 'Add' }} Faculty</h1>
+  <a href="{{ url_for('faculty.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+<div class="card form-card">
+  <div class="card-header"><h5>Faculty Information</h5></div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Faculty ID</label>
+          <input type="text" name="faculty_id" class="form-control" value="{{ member.faculty_id if member else '' }}" {{ 'readonly' if member }} required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" value="{{ member.name if member else '' }}" required/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Department</label>
+          <select name="department" class="form-select">
+            {% for d in ['Computer Science','Electronics','Mechanical','Civil','Information Technology'] %}
+            <option value="{{ d }}" {{ 'selected' if member and member.department==d }}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Designation</label>
+          <select name="designation" class="form-select">
+            {% for des in ['Professor','Associate Professor','Assistant Professor','Lecturer'] %}
+            <option value="{{ des }}" {{ 'selected' if member and member.designation==des }}>{{ des }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ member.email if member else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ member.phone if member else '' }}"/>
+        </div>
+        <div class="col-12 mt-2">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>{{ 'Update' if member else 'Add' }} Faculty</button>
+          <a href="{{ url_for('faculty.index') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

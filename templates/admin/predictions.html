@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Predictions{% endblock %}
+{% block page_title %}Grade Predictions{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>Predictions</h1><p>Predict and manage student grade forecasts</p></div>
+  <div class="page-actions">
+    <a href="{{ url_for('predictions.export_pdf') }}" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-pdf"></i> Export PDF</a>
+    <form method="POST" action="{{ url_for('predictions.predict_all') }}" style="display:inline">
+      <button class="btn btn-primary btn-sm" data-confirm="Run predictions for all students?"><i class="fas fa-bolt"></i> Predict All</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header"><h5>Predict Single Student</h5></div>
+      <div class="card-body">
+        {% if active_model %}
+        <p class="text-muted-sm mb-3">Active model: <strong>{{ active_model.name }}</strong> ({{ active_model.accuracy }}% accuracy)</p>
+        {% else %}
+        <div class="alert alert-warning py-2 mb-3" style="font-size:.8rem">No active model. <a href="{{ url_for('ml.index') }}">Train a model first.</a></div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('predictions.predict') }}">
+          <div class="mb-3">
+            <label class="form-label">Select Student</label>
+            <select name="student_id" class="form-select" required>
+              <option value="">-- Choose student --</option>
+              {% for s in students %}
+              <option value="{{ s.id }}">{{ s.name }} ({{ s.student_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-chart-line me-1"></i>Predict Grade</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><h5>Prediction History ({{ predictions|length }} records)</h5></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>#</th><th>Student</th><th>Predicted Grade</th><th>Letter</th><th>GPA</th><th>Confidence</th><th>Risk</th><th>Model</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ p.student.name if p.student else '—' }}</td>
+          <td><strong>{{ p.predicted_grade }}</strong></td>
+          <td><span class="badge-grade {{ p.grade_letter.replace('+','p') }}">{{ p.grade_letter }}</span></td>
+          <td>{{ p.predicted_gpa }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div style="width:50px;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden">
+                <div style="width:{{ p.confidence }}%;height:100%;background:#1e40af;border-radius:3px"></div>
+              </div>
+              <span>{{ p.confidence }}%</span>
+            </div>
+          </td>
+          <td><span class="risk-badge {{ p.risk_level }}">{{ p.risk_level }}</span></td>
+          <td style="font-size:.75rem">{{ p.model_used }}</td>
+          <td>{{ p.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('predictions.delete', pid=p.id) }}" style="display:inline">
+              <button class="btn btn-icon btn-sm btn-outline-danger" data-confirm="Delete this prediction?"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10"><div class="empty-state"><i class="fas fa-chart-line d-block"></i><p>No predictions yet.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
